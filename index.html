@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER_LANCERS: OWASP_2025_INTEL</title>
+    <style>
+        :root {
+            --neon-purple: #bc13fe;
+            --neon-blue: #00f3ff;
+            --neon-green: #00ff41;
+            --neon-red: #ff3131;
+            --neon-yellow: #f0e64a;
+            --dark-bg: #050505;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            text-transform: uppercase;
+        }
+
+        /* Scanline CRT Effect */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 100;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            border: 2px solid var(--neon-yellow);
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.9);
+            box-shadow: 0 0 20px rgba(240, 230, 74, 0.2);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--neon-yellow);
+            padding-bottom: 10px;
+        }
+
+        h1 { color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow); margin: 0; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        .vuln-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .vuln-item {
+            padding: 12px;
+            background: #111;
+            border: 1px solid #333;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: 0.2s;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .vuln-item:hover { border-color: var(--neon-blue); }
+        .vuln-item.active { 
+            background: var(--neon-yellow); 
+            color: #000; 
+            font-weight: bold; 
+            border-color: var(--neon-yellow);
+        }
+
+        .detail-panel {
+            border: 1px solid var(--neon-blue);
+            padding: 20px;
+            background: rgba(0, 243, 255, 0.05);
+            min-height: 450px;
+        }
+
+        .vuln-title { color: var(--neon-blue); font-size: 1.4rem; margin-top: 0; margin-bottom: 10px; }
+        .section-label { font-size: 0.7rem; color: var(--neon-purple); margin-top: 15px; display: block; }
+        .desc-box { font-size: 0.9rem; text-transform: none; line-height: 1.4; margin-bottom: 15px; }
+
+        .scenario-box {
+            background: #000;
+            border-left: 4px solid var(--neon-red);
+            padding: 15px;
+            margin-top: 10px;
+            text-transform: none;
+            font-style: italic;
+            color: #ccc;
+        }
+
+        .analogy-box {
+            background: rgba(188, 19, 254, 0.1);
+            border: 1px dashed var(--neon-purple);
+            padding: 15px;
+            margin-top: 20px;
+            text-transform: none;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>[ OWASP_TOP_10 : 2025_CORE_INTEL ]</h1>
+        <div style="font-size: 0.7rem; color: #555; margin-top: 5px;">THREAT LANDSCAPE REDEFINED</div>
+    </header>
+
+    <div class="layout">
+        <div class="vuln-list" id="vuln-list">
+            <!-- Populated by JS -->
+        </div>
+
+        <div class="detail-panel">
+            <div id="intel-display">
+                <h2 class="vuln-title" id="v-name">SELECT_PROTOCOL_FOR_DECRYPTION</h2>
+                <div class="desc-box" id="v-desc">Awaiting selection. Click a 2025 vulnerability to load the breach scenario and defensive analogy.</div>
+                
+                <div id="extra-intel" class="hidden">
+                    <span class="section-label">>> BREACH_SCENARIO:</span>
+                    <div class="scenario-box" id="v-scenario"></div>
+
+                    <span class="section-label">>> THE_ANALOGY:</span>
+                    <div class="analogy-box" id="v-analogy"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const owasp2025 = [
+        {
+            id: "A01:2025",
+            name: "Broken Access Control",
+            desc: "The most critical risk where users act beyond permissions. Attackers can access sensitive data, modify other users' accounts, or change access rights.",
+            scenario: "An attacker modifies a URL parameter from 'app.com/api/v1/user/101' to 'app.com/api/v1/user/102'. The system fails to check if the attacker has permission for 102, exposing a stranger's data.",
+            analogy: "A hotel guest uses their key card to enter their own room, but discovers the same key opens every door on the floor. The 'lock' works, but the 'permission' is broken."
+        },
+        {
+            id: "A02:2025",
+            name: "Security Misconfiguration",
+            desc: "Includes insecure default configurations, incomplete setups, open cloud storage, and misconfigured HTTP headers.",
+            scenario: "An engineer leaves an administrative dashboard accessible with the default 'admin/admin' credentials on a public-facing server during testing and forgets to disable it.",
+            analogy: "Buying a high-tech fortress but leaving the 'factory default' passcode 0000 on the front gate. The wall is high, but the entry is free."
+        },
+        {
+            id: "A03:2025",
+            name: "Software Supply Chain Failures",
+            desc: "Focuses on vulnerabilities in third-party libraries, CI/CD pipelines, and unverified software updates.",
+            scenario: "A developer installs a popular open-source library that was recently 'poisoned' by a hacker. The library now steals customer credit card data and sends it to a rogue server automatically.",
+            analogy: "A restaurant uses a famous brand of hot sauce. A criminal sneaks into the hot sauce factory and poisons the bottles. The restaurant is perfect, but their 'supply' killed the customers."
+        },
+        {
+            id: "A04:2025",
+            name: "Cryptographic Failures",
+            desc: "Data in transit or at rest is not protected by strong encryption, or sensitive data is transmitted in plain text.",
+            scenario: "A retail site stores customer passwords using the old 'SHA-1' algorithm. An attacker steals the database and 'cracks' every password in minutes using a home laptop.",
+            analogy: "Putting your valuables in a safe but making the safe out of glass. Everyone can see inside, and the 'protection' is only an illusion."
+        },
+        {
+            id: "A05:2025",
+            name: "Injection",
+            desc: "Attacker sends hostile data to an interpreter (SQL, NoSQL, OS Command) to execute unauthorized commands.",
+            scenario: "In a search bar, an attacker types: '; DROP TABLE Users; --'. The database interprets this as a command and deletes the entire user list.",
+            analogy: "A bank robber hands the teller a note that says: 'Hand me the cash... also, fire the manager and delete my debt from the system.' If the teller does it all, that's injection."
+        },
+        {
+            id: "A06:2025",
+            name: "Insecure Design",
+            desc: "Design flaws that cannot be fixed by perfect coding. This involves the fundamental logic of how the application works.",
+            scenario: "An e-commerce app allows 'infinite' retry attempts on a discount code. An attacker scripts a bot to try 1 million combinations until they find a 100% off coupon.",
+            analogy: "Building a bank with a 10-foot thick vault door, but placing it in a building made of cardboard. The 'design' of the building is the failure, not the door."
+        },
+        {
+            id: "A07:2025",
+            name: "Authentication Failures",
+            desc: "Previously known as 'Broken Authentication'. Includes weak password requirements and lack of Multi-Factor Authentication (MFA).",
+            scenario: "A bank allows users to log in without MFA. An attacker uses 'Credential Stuffing' (trying passwords leaked from other sites) to take over thousands of accounts.",
+            analogy: "A bouncer at a club who lets anyone in as long as they say 'I'm a VIP', without actually checking their ID card."
+        },
+        {
+            id: "A08:2025",
+            name: "Software/Data Integrity Failures",
+            desc: "Code and data from untrusted sources is accepted without verification (e.g., unsigned updates or insecure deserialization).",
+            scenario: "A software update is pushed to all users. Because the update isn't 'digitally signed', an attacker intercepts the signal and replaces the update with a remote-access virus.",
+            analogy: "Ordering a pizza and having the delivery driver open the box and swap the pizza for a tracker. You trust the shop, but the 'integrity' of the delivery was compromised."
+        },
+        {
+            id: "A09:2025",
+            name: "Logging and Alerting Failures",
+            desc: "Critical security events are not logged, or logs are not monitored, allowing attackers to remain inside a network for months undetected.",
+            scenario: "An attacker fails to log in 500 times in 1 hour. Because the system doesn't 'alert' the IT team, the attacker keeps trying until they get in and steal the data.",
+            analogy: "A store with no security cameras and no alarm system. A thief can take their time picking the lock because they know no one is watching."
+        },
+        {
+            id: "A10:2025",
+            name: "Mishandling of Exceptional Conditions",
+            desc: "When an error occurs, the system reveals sensitive information (stack traces, DB structures) or fails into an 'open' (insecure) state.",
+            scenario: "An attacker enters a special character into a form. The website crashes and displays a 'Stack Trace' error which shows the exact version of the database and the internal file paths.",
+            analogy: "A bank vault door malfunctions. Instead of staying locked, it 'fails' by swinging wide open so the technicians can get in easier. This 'exception' just gave the robber the money."
+        }
+    ];
+
+    const listContainer = document.getElementById('vuln-list');
+
+    function init() {
+        owasp2025.forEach((v, index) => {
+            const div = document.createElement('div');
+            div.className = 'vuln-item';
+            div.innerHTML = `<span>${v.id}</span> <span>${v.name}</span>`;
+            div.onclick = () => showVuln(index, div);
+            listContainer.appendChild(div);
+        });
+    }
+
+    function showVuln(index, element) {
+        document.querySelectorAll('.vuln-item').forEach(i => i.classList.remove('active'));
+        element.classList.add('active');
+
+        const v = owasp2025[index];
+        document.getElementById('v-name').innerText = `[ ${v.id} : ${v.name} ]`;
+        document.getElementById('v-desc').innerText = v.desc;
+        document.getElementById('v-scenario').innerText = v.scenario;
+        document.getElementById('v-analogy').innerText = v.analogy;
+        document.getElementById('extra-intel').classList.remove('hidden');
+    }
+
+    init();
+</script>
+
+</body>
+</html>
